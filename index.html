@@ -13,6 +13,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:ital,wght@0,800;0,900;1,900&family=Urbanist:wght@500;600;700;800&family=Space+Mono:wght@400;700&display=swap">
 <link rel="stylesheet" href="style.css">
+<script defer src="tour.js"></script>
 </head>
 <body>
 <div class="window">
@@ -21,6 +22,7 @@
   <div class="bar">
     <a class="brand" href="#top"><img src="img/logo.png" alt="" width="38" height="38">Gamers Guild</a>
     <nav class="tabs" aria-label="Sections">
+      <a href="#tour">App tour</a>
       <a href="#features">Features</a>
       <a href="#duels">Duels</a>
       <a href="#safety">Safety</a>
@@ -44,18 +46,40 @@
     <p class="age">For players aged 18 and over in India.</p>
   </div>
 
-  <div class="phone" aria-hidden="true">
-    <div class="screen">
-      <div class="notch"></div>
-      <div class="ph-head"><span>Lobby</span><em>Nearby</em></div>
-      <div class="ph-chips"><b>All</b><span>Valorant</span><span>BGMI</span><span>CS2</span></div>
-      <div class="ph-card"><div class="av a1">SB</div><div><b>ShadowByte</b><small>Valorant · Diamond</small></div><span class="km">1.2 km</span></div>
-      <div class="ph-card"><div class="av a2">NV</div><div><b>NovaRush</b><small>BGMI · Ace</small></div><span class="km">3.8 km</span></div>
-      <div class="ph-card"><div class="av a3">KZ</div><div><b>Kaizo</b><small>CS2 · Gold Nova</small></div><span class="km">5 km</span></div>
-      <div class="ph-duel"><span>PvP challenge</span><b>Mind Clash</b><small>Closes in 28 min</small></div>
-      <div class="ph-nav"><span>Command</span><span class="on">Lobby</span><span>Queue</span><span>Nexus</span><span>Loadout</span></div>
+  <a class="phone" href="#tour" aria-label="Explore the app tour">
+    <img src="img/screens/players.webp" alt="Connect player cards in the Lobby" width="828" height="1799">
+  </a>
+</section>
+
+<section class="block" id="tour" hidden aria-labelledby="tour-title">
+  <div class="section-head">
+    <span class="kicker">App tour</span>
+    <h2 id="tour-title">Inside Gamers Guild</h2>
+  </div>
+  <div class="chapters" role="group" aria-label="App sections"></div>
+  <div class="walkthrough">
+    <div class="overview">
+      <div class="topics" role="group" aria-label="Screens in this section"></div>
+      <div aria-live="polite">
+        <h3></h3>
+        <p class="description"></p>
+      </div>
+      <div class="stepper">
+        <button data-step="-1" aria-label="Previous screen">←</button>
+        <output></output>
+        <button data-step="1" aria-label="Next screen">→</button>
+      </div>
+    </div>
+    <div class="stage">
+      <button class="capture" aria-label="Enlarge app screenshot" aria-haspopup="dialog">
+        <img loading="lazy" alt="" width="828" height="1799">
+      </button>
     </div>
   </div>
+  <dialog aria-label="Full app screenshot">
+    <button aria-label="Close screenshot">×</button>
+    <img alt="">
+  </dialog>
 </section>
 
 <section class="block" id="features">
@@ -102,7 +126,7 @@
     <article class="feat orange">
       <span class="ico">▲</span>
       <h3>Rank tables</h3>
-      <p>Climb the rank table with duel wins and see where you stand among other players.</p>
+      <p>Compare Alliance, Honor and Dominance rankings, or open the G-verse scoreboard for duel standings and win streaks.</p>
     </article>
   </div>
 </section>
@@ -116,12 +140,12 @@
       <div class="mode">
         <span class="tag">Mind game</span>
         <h3>Mind Clash</h3>
-        <p>Each round, pick Attack, Block or Charge. Read your rival, build up your charge and land the hit when they least expect it.</p>
+        <p>Pick Attack, Block, Charge or Special in a 20-second turn. Read your rival’s moves and check round history before planning your next strike.</p>
       </div>
       <div class="mode">
         <span class="tag">Race</span>
         <h3>Ghost Run</h3>
-        <p>The challenger runs first and sets the score. Then the opponent races that ghost on the same track.</p>
+        <p>Collect orbs and dodge walls across three lanes for 30 seconds. Your opponent races your recorded run on the same track.</p>
       </div>
     </div>
   </div>

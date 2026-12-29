@@ -1,0 +1,90 @@
+// Each entry pairs a real app capture with the action available on that screen.
+const chapters = [
+  ['Command', [
+    ['command', 'Quick Actions', 'Start your next session', 'Pin your favorite shortcuts to Command. Post a request, host an event or open My Games. Check your daily streak and SQ Coin balance, then take on ten Riddle Troll questions for up to 100 XP and 50 coins.'],
+    ['news', 'Guild Times', 'Catch up between matches', 'Read the lead gaming story and scan the headlines below it. Each story shows its source, so you can choose what to read next. Check the monthly ratings above the paper for games the community recommends.'],
+    ['radar', 'Nearby radar', 'See who’s close by', 'Scroll past Guild Times for a quick look at nearby teammates. Open the radar to explore the area, or turn off Nearby when you want to stop sharing your location.'],
+  ]],
+  ['Lobby', [
+    ['discover', 'Discover', 'Find someone who plays your game', 'Search by player or game, then narrow the list to nearby or online players. Compare platforms, language and mic preferences before you request a chat.'],
+    ['players', 'G-verse', 'Meet online players nearby', 'Open G-verse from Connect. Colored rings group online players by distance within 1, 5 or 25 km. Pan and zoom around your avatar, then tap a player to see their profile, team up or start a duel.'],
+    ['friends', 'Friends', 'Get the group back together', 'Search your friends by name or game, check incoming requests and see which invitations are still pending. Open a direct chat to pick a time to play.'],
+    ['clans', 'Clans', 'Find a regular crew', 'Browse clan banners, games, levels and member counts. Ask to join, follow pending requests or create your own clan and manage the roster.'],
+  ]],
+  ['Queue', [
+    ['team-up', 'Team Up', 'Fill the last spots in your squad', 'Choose a game, set the squad size and specify playstyle, age range and mic requirements. Post an open or private request, track remaining slots and coordinate in Squad Haven chat.'],
+    ['pvp', 'PvP Zone', 'Put out a challenge', 'Browse the Pit or send a direct duel. Check the match format and player trust score, follow pending challenges in My Bounties and report match results. Open Ranks to see where you stand.'],
+  ]],
+  ['Nexus', [
+    ['forums', 'Forums', 'Start a conversation', 'Post a question or share a screenshot. Search by topic, game or post content, vote on posts and save threads to revisit. My Forums keeps your own posts together.'],
+    ['builds', 'PC builds', 'See what’s inside a rig', 'Compare complete setups or individual parts. Check the GPU, CPU, price and reported frame rate, then ask the builder a question or post your own setup. The gear market and Cloud PCs are in testing.'],
+    ['games', 'Games & prices', 'Choose what to play next', 'Search the game catalog, compare community ratings and review counts, and check available prices. Leave a review after playing to help the next squad decide.'],
+  ]],
+  ['Loadout', [
+    ['card', 'Player card', 'Show your playstyle', 'Put your avatar, title, platforms and favorite games on a player card. Teammates can see your availability alongside your level, wins, squad ups and Honor points.'],
+    ['profile', 'Overview', 'Keep your profile current', 'Edit your bio, mic preference and available days. Manage your games and rig, check your win rate and see how much XP you need for the next Season Pass level.'],
+    ['streaks', 'Daily streaks', 'Keep a streak going', 'Check in each day and follow the progress bars for your active contracts. Completed goals and longer streak targets appear together, so you can see the next milestone.'],
+    ['contracts', 'Contracts', 'Work toward the next tier', 'Filter contracts by progress or recent activity. Track goals for reviews, highlights, events, endorsements and PvP wins. Your tier summary shows how many more contracts you need to advance.'],
+    ['shop', 'Shop & Gear', 'Make the profile yours', 'Browse frames, themes, titles, banners, wallpapers and nameplates. Spend SQ Coins on cosmetics, customize chat and equip game, duel and profile cards from your collection.'],
+  ]],
+];
+
+const tour = document.querySelector('#tour');
+const tabs = tour.querySelector('.chapters');
+const topics = tour.querySelector('.topics');
+const preview = tour.querySelector('.capture img');
+const viewer = tour.querySelector('dialog');
+const screens = chapters.flatMap(([name, entries]) =>
+  entries.map(([file, label, title, copy]) => ({name, file, label, title, copy})));
+let current = 0;
+
+function choice(parent, label, index) {
+  const button = document.createElement('button');
+  button.textContent = label;
+  button.onclick = () => show(index);
+  parent.append(button);
+  return button;
+}
+
+const chapterButtons = chapters.map(([name]) =>
+  choice(tabs, name, screens.findIndex(s => s.name === name)));
+const topicButtons = screens.map((s, i) => choice(topics, s.label, i));
+
+function show(index) {
+  current = (index + screens.length) % screens.length;
+  const screen = screens[current];
+  chapterButtons.forEach(button => button.setAttribute('aria-pressed', button.textContent === screen.name));
+  topicButtons.forEach((button, i) => {
+    button.hidden = screens[i].name !== screen.name;
+    button.setAttribute('aria-pressed', i === current);
+  });
+  tour.querySelector('h3').textContent = screen.title;
+  tour.querySelector('.description').textContent = screen.copy;
+  tour.querySelector('output').textContent = String(current + 1).padStart(2, '0') + ' / ' + screens.length;
+  preview.alt = screen.name + ' · ' + screen.label + ' in Gamers Guild';
+  preview.src = 'img/screens/' + screen.file + '.webp';
+  if (viewer.open) enlarge();
+}
+
+function enlarge() {
+  const full = viewer.querySelector('img');
+  full.src = preview.src;
+  full.alt = preview.alt;
+  if (!viewer.open) viewer.showModal();
+}
+
+tour.querySelector('.capture').onclick = enlarge;
+viewer.querySelector('button').onclick = () => viewer.close();
+viewer.onclick = event => { if (event.target === viewer) viewer.close(); };
+tour.querySelectorAll('[data-step]').forEach(button => {
+  button.onclick = () => show(current + Number(button.dataset.step));
+});
+tour.addEventListener('keydown', event => {
+  if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+  event.preventDefault();
+  show(current + (event.key === 'ArrowRight' ? 1 : -1));
+  if (topicButtons.includes(event.target)) topicButtons[current].focus();
+  if (chapterButtons.includes(event.target)) tabs.querySelector('[aria-pressed=true]').focus();
+});
+show(0);
+tour.hidden = false;

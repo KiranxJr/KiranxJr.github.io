@@ -1,6 +1,6 @@
 /* Gamers Guild home page, in the admin portal's look (same as the legal
    pages): a white, very round window on a dotted dark backdrop, a lime hero
-   with a drawn phone, a black duel band with the app's own card art.
+   with a real app capture, a black duel band with the app's own card art.
    One deliberate light theme. */
 :root {
   --backdrop: #2c2d31;
@@ -69,31 +69,9 @@ h1 { font: 900 clamp(52px, 8.4vw, 118px)/.9 var(--font-display); text-transform:
 .store small { font: 700 11px var(--font-mono); color: var(--lime); text-transform: uppercase; letter-spacing: .08em; margin-top: 4px; }
 .age { margin-top: 14px; font: 700 13px var(--font-ui); }
 
-/* Drawn phone in the app's dark style */
-.phone { justify-self: center; width: min(100%, 300px); background: #0b0b0c; border-radius: 44px 44px 0 0; padding: 12px 12px 0; box-shadow: 0 -10px 40px rgb(0 0 0 / .18); position: relative; z-index: 1; }
-.screen { background: var(--app-bg); color: #f1f1ee; border-radius: 34px 34px 0 0; padding: 14px 14px 0; display: flex; flex-direction: column; gap: 9px; font-family: var(--font-ui); }
-.notch { width: 90px; height: 24px; border-radius: 20px; background: #000; margin: 0 auto 4px; }
-.ph-head { display: flex; justify-content: space-between; align-items: baseline; }
-.ph-head span { font: 800 19px var(--font-ui); }
-.ph-head em { font: 700 11px var(--font-ui); font-style: normal; color: var(--app-green); }
-.ph-chips { display: flex; gap: 6px; overflow: hidden; }
-.ph-chips > * { flex: none; font: 700 10.5px var(--font-ui); padding: 5px 10px; border-radius: 999px; background: var(--app-card); color: #cfd0cc; }
-.ph-chips b { background: var(--app-green); color: #0b0b0c; }
-.ph-card { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; background: var(--app-card); border-radius: 16px; padding: 9px 11px; }
-.ph-card b { display: block; font-size: 13px; }
-.ph-card small { font-size: 10.5px; color: #9a9b9f; font-weight: 600; }
-.av { width: 34px; height: 34px; border-radius: 12px; display: grid; place-items: center; font: 900 14px var(--font-display); color: #0b0b0c; }
-.a1 { background: var(--app-green); }
-.a2 { background: #a98bff; }
-.a3 { background: #ffb547; }
-.km { font: 700 10.5px var(--font-mono); color: var(--app-green); }
-.ph-duel { border-radius: 16px; padding: 11px 13px; background: linear-gradient(120deg, #3b1a12, #1f2022 70%); border: 1px solid #4a2a20; display: grid; }
-.ph-duel span { font: 700 9.5px var(--font-mono); text-transform: uppercase; letter-spacing: .1em; color: #ff8a5c; }
-.ph-duel b { font: 900 22px/1.05 var(--font-display); text-transform: uppercase; }
-.ph-duel small { font-size: 10.5px; color: #c9c9c5; font-weight: 600; }
-.ph-nav { display: flex; justify-content: space-between; margin: 4px -14px 0; padding: 12px 14px 16px; background: #18191b; border-top: 1px solid #262729; }
-.ph-nav span { font: 700 9.5px var(--font-ui); color: #8d8e91; }
-.ph-nav .on { color: var(--app-green); }
+/* Keep the original device ratio while framing the Lobby in the hero. */
+.phone { justify-self: center; width: min(100%, 350px); aspect-ratio: 3/4; overflow: hidden; background: #111; border-radius: 46px 46px 0 0; border: 9px solid #111; border-bottom: 0; box-shadow: 0 -8px 36px #1113; position: relative; z-index: 1; }
+.phone img { width: 100%; }
 
 /* Sections */
 .block { padding: 64px 30px 10px; }
@@ -166,3 +144,57 @@ footer { border-top: 1px solid var(--border); }
   .store { min-width: 0; flex: 1; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* Interactive app tour */
+#tour button { color: inherit; font: 800 15px var(--font-ui); cursor: pointer; border: 0; background: transparent; }
+.chapters { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; background: var(--panel-2); border-radius: 22px; padding: 6px; }
+#tour .chapters button { min-height: 48px; border-radius: 17px; padding: 0; }
+#tour .chapters [aria-pressed=true], #tour .stepper button { background: var(--ink); color: var(--lime); }
+.walkthrough { display: grid; grid-template-columns: 1fr 46%; margin-top: 16px; background: var(--panel-2); border-radius: 32px; overflow: hidden; }
+.overview { padding: clamp(26px, 4vw, 60px); display: flex; flex-direction: column; gap: 30px; justify-content: center; }
+.topics, .stepper { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+#tour .topics button { padding: 9px 15px; border: 1px solid; border-radius: 24px; font-size: 14px; }
+#tour .topics [aria-pressed=true], #tour .chapters button:hover, #tour .topics button:hover, #tour .stepper button:hover { background: var(--lime); color: var(--ink); }
+#tour h3 { font: 900 clamp(32px, 4vw, 54px)/1 var(--font-display); text-transform: uppercase; }
+.description { margin-top: 16px; font-size: 18px; line-height: 1.55; font-weight: 600; max-width: 46ch; }
+.stepper output { font: 700 14px var(--font-mono); margin: 0 10px; }
+#tour .stepper button, #tour dialog button { width: 46px; height: 46px; border-radius: 50%; font: 700 24px system-ui; }
+.stage { display: grid; place-items: center; padding: 28px; background: radial-gradient(#1112 1px, transparent 1.4px) 0 0 / 14px 14px, var(--lime); }
+#tour .capture { width: min(100%, 268px); padding: 6px; background: #111; border-radius: 36px; box-shadow: 0 15px 30px #1113; cursor: zoom-in; }
+.capture img { border-radius: 30px; width: 100%; }
+#tour dialog { padding: 0; border: 0; border-radius: 18px; background: #111; max-width: 96vw; max-height: 96dvh; }
+#tour dialog::backdrop { background: #111e; }
+#tour dialog img { max-height: 95dvh; width: auto; }
+#tour dialog button { position: fixed; top: 12px; right: 12px; background: var(--lime); color: var(--ink); }
+body:has(dialog[open]) { overflow: hidden; }
+@media (max-width: 760px) {
+  html { scroll-padding-top: 130px; }
+  .chapters { gap: 0; padding: 3px; border-radius: 16px; grid-template-columns: 1.35fr 1fr 1fr 1fr 1.12fr; }
+  #tour .chapters button { font-size: clamp(10px, 3vw, 14px); min-height: 42px; border-radius: 13px; }
+  .walkthrough { grid-template-columns: 100%; border-radius: 22px; margin-top: 10px; }
+  .overview { display: contents; }
+  .topics { padding: 14px; gap: 5px; }
+  #tour .topics button { padding: 8px 11px; font-size: 12px; }
+  .stage { grid-row: 2; padding: 16px; }
+  #tour .capture { width: min(58vw, 22dvh, 232px); border-radius: 26px; padding: 4px; }
+  .capture img { border-radius: 22px; }
+  .stepper { grid-row: 3; justify-content: center; padding: 14px; }
+  .overview [aria-live] { padding: 4px 20px 24px; }
+  .description { font-size: 16px; margin-top: 10px; }
+}
+@media (max-width: 900px) {
+  .tabs { gap: 4px; }
+  .tabs a { padding-inline: 10px; }
+}
+@media (max-width: 760px) {
+  .tabs { justify-content: space-between; }
+  .tabs a { font-size: clamp(11px, 3.1vw, 13px); padding: 8px clamp(5px, 2vw, 14px); }
+}
+@media (max-width: 360px) {
+  .brand { font-size: 20px; gap: 5px; }
+  .bar { column-gap: 5px; }
+}
+@media (min-width: 761px) {
+  .phone { aspect-ratio: auto; align-self: center; width: min(100%, 300px); border-radius: 44px; border-bottom: 9px solid #111; margin-bottom: 44px; }
+  .phone img { border-radius: 35px; }
+}
