@@ -42,7 +42,7 @@ const ease = 'cubic-bezier(.2,.8,.2,1)';
 
 function enter(node, frames, duration, delay = 0) {
   if (reducedMotion.matches || !node.animate) return;
-  node.animate(frames, {duration, delay, easing: ease, fill: 'backwards'});
+  return node.animate(frames, {duration, delay, easing: ease, fill: 'backwards'});
 }
 
 function choice(parent, label, index) {
@@ -69,19 +69,52 @@ function show(index) {
   tour.querySelector('h3').textContent = screen.title;
   tour.querySelector('.description').textContent = screen.copy;
   tour.querySelector('output').textContent = String(current + 1).padStart(2, '0') + ' / ' + screens.length;
+  const image = viewer.open ? viewer.querySelector('img') : preview;
+  const transition = prepareSlide(image, direction);
   preview.alt = screen.name + ' · ' + screen.label + ' in Gamers Guild';
   preview.src = 'img/screens/' + screen.file + '.webp';
   if (viewer.open) enlarge();
   if (direction) {
-    const image = viewer.open ? viewer.querySelector('img') : preview;
-    const src = image.src;
-    image.decode().then(() => {
-      if (image.src !== src) return;
-      enter(image, [{opacity: .4, transform: `translateX(${direction * 12}%) scale(.96)`},
-        {opacity: 1, transform: 'none'}], 390);
-    }).catch(() => {});
-    enter(tour.querySelector('[aria-live]'), [{opacity: 0, transform: 'translateY(14px)'}, {opacity: 1, transform: 'none'}], 340);
+    transition?.();
+    const copy = tour.querySelector('[aria-live]');
+    copy.getAnimations().forEach(animation => animation.cancel());
+    enter(copy, [{opacity: .35, transform: 'translateY(6px)'}, {opacity: 1, transform: 'none'}], 160);
   }
+}
+
+// Keep the last painted frame visible until the incoming screenshot is ready.
+function prepareSlide(image, direction) {
+  const parent = image.parentElement;
+  image.getAnimations().forEach(animation => animation.cancel());
+  const pending = parent.querySelector('.outgoing');
+  if (!direction || reducedMotion.matches || !image.animate) {
+    pending?.remove();
+    return;
+  }
+  if (!image.naturalWidth && !pending) return;
+  const cover = pending || document.createElement('span');
+  if (image.naturalWidth) cover.style.backgroundImage = 'url("' + image.src + '")';
+  cover.className = 'outgoing';
+  cover.setAttribute('aria-hidden', 'true');
+  cover.getAnimations().forEach(animation => animation.cancel());
+  parent.append(cover);
+  const revision = Symbol();
+  cover.revision = revision;
+  return async () => {
+    try {
+      await image.decode();
+      if (cover.revision !== revision) return;
+      enter(image, [{transform: `translateX(${direction * 5}%)`}, {transform: 'none'}], 200);
+      await enter(cover, [
+        {opacity: 1, transform: 'none'},
+        {opacity: 0, transform: `translateX(${-direction * 5}%)`}
+      ], 200)?.finished;
+    } catch {
+      // A faster navigation can cancel the image decode or animation.
+    } finally {
+      if (cover.revision === revision) cover.remove();
+    }
+  };
 }
 
 function enlarge() {
@@ -106,6 +139,20 @@ tour.addEventListener('keydown', event => {
 });
 show(0);
 tour.hidden = false;
+
+// Warm the other screens only when the tour is near the viewport.
+if ('IntersectionObserver' in window && !navigator.connection?.saveData) {
+  const warm = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    warm.disconnect();
+    for (const screen of screens.slice(1)) {
+      const image = new Image();
+      image.fetchPriority = 'low';
+      image.src = 'img/screens/' + screen.file + '.webp';
+    }
+  }, {rootMargin: '200px'});
+  warm.observe(tour);
+}
 
 // Keep native anchor scrolling, including the browser's Back action.
 document.querySelectorAll('[data-screen]').forEach(link => {
@@ -144,12 +191,12 @@ if (!reducedMotion.matches) {
     enter(span, [
       {transform: 'translateY(.45em) skewY(5deg)', clipPath: 'inset(0 0 100% 0)'},
       {transform: 'none', clipPath: 'inset(-20%)'}
-    ], 570, i * 52);
+    ], 360, i * 30);
   });
   enter(document.querySelector('.phone'), [
     {opacity: 0, transform: 'translateY(80px) rotate(8deg) scale(.9)'},
     {opacity: 1, transform: 'none'}
-  ], 850, 130);
+  ], 520, 70);
 }
 
 if ('IntersectionObserver' in window) {
@@ -159,9 +206,9 @@ if ('IntersectionObserver' in window) {
       if (!entry.isIntersecting) continue;
       reveal.unobserve(entry.target);
       enter(entry.target, [
-        {opacity: 0, translate: '0 32px'},
+        {opacity: 0, translate: '0 18px'},
         {opacity: 1, translate: '0 0'}
-      ], 560, Math.min(stagger++, 4) * 65);
+      ], 320, Math.min(stagger++, 4) * 35);
     }
   }, {threshold: .08});
   document.querySelectorAll('.section-head, .walkthrough, .feat, .mode, .safe, .cta, .duels-copy h2')

@@ -173,12 +173,14 @@ footer { border-top: 1px solid var(--border); }
 .stepper output { font: 700 14px var(--font-mono); margin: 0 10px; }
 #tour .stepper button, #tour dialog button { width: 46px; height: 46px; border-radius: 50%; font: 700 24px system-ui; }
 .stage { display: grid; place-items: center; padding: 28px; background: radial-gradient(#1112 1px, transparent 1.4px) 0 0 / 14px 14px, var(--lime); }
-#tour .capture { width: min(100%, clamp(250px, 19vw, 336px)); padding: 6px; background: #111; border-radius: 36px; box-shadow: 0 15px 30px #1113; cursor: zoom-in; }
+#tour .capture { position: relative; overflow: hidden; width: min(100%, clamp(250px, 19vw, 336px)); padding: 6px; background: #111; border-radius: 36px; box-shadow: 0 15px 30px #1113; cursor: zoom-in; }
 .capture img { border-radius: 30px; width: 100%; }
-#tour dialog { padding: 0; border: 0; border-radius: 18px; background: #111; max-width: 96vw; max-height: 96dvh; }
+.outgoing { position: absolute; inset: 0; background-size: 100% 100%; pointer-events: none; }
+.capture .outgoing { inset: 6px; border-radius: 30px; }
+#tour dialog { overflow: hidden; padding: 0; border: 0; border-radius: 18px; background: #111; max-width: 96vw; max-height: 96dvh; }
 #tour dialog::backdrop { background: #111e; }
 #tour dialog img { max-height: 95dvh; width: auto; }
-#tour dialog button { position: fixed; top: 12px; right: 12px; background: var(--lime); color: var(--ink); }
+#tour dialog button { z-index: 1; position: fixed; top: 12px; right: 12px; background: var(--lime); color: var(--ink); }
 body:has(dialog[open]) { overflow: hidden; }
 @media (max-width: 760px) {
   html { scroll-padding-top: 130px; }
@@ -191,6 +193,7 @@ body:has(dialog[open]) { overflow: hidden; }
   .stage { grid-row: 2; padding: 16px; }
   #tour .capture { width: min(58vw, 22dvh, 232px); border-radius: 26px; padding: 4px; }
   .capture img { border-radius: 22px; }
+  .capture .outgoing { inset: 4px; border-radius: 22px; }
   .stepper { grid-row: 3; justify-content: center; padding: 14px; }
   .overview [aria-live] { padding: 4px 20px 24px; }
   .description { font-size: 16px; margin-top: 10px; }
@@ -237,15 +240,15 @@ main .feat a:not(.btn):hover { background: transparent; }
 .capture, #tour dialog img { touch-action: pan-y pinch-zoom; }
 @media (prefers-reduced-motion: no-preference) {
   .tabs a, .btn, #tour button, .feat, .mode, .ico, .feat::after, .btn::after {
-    transition: transform .32s cubic-bezier(.2,.8,.2,1), background-color .22s, color .22s, box-shadow .32s;
+    transition: transform .2s cubic-bezier(.2,.8,.2,1), background-color .15s, color .15s, box-shadow .32s;
   }
   .phone, .duels-art {
     transform: perspective(1100px) rotateX(var(--pitch, 0deg)) rotateY(var(--yaw, 0deg)) rotate(var(--lean, 0deg));
     transition: transform .42s ease-out, box-shadow .35s;
   }
-  .card-art { transition: transform .45s ease-in-out; }
-  .duels-art[aria-expanded=true] .card-art { transition: transform .78s cubic-bezier(.2,.8,.25,1.12); }
-  .duels-art[aria-expanded=true] .charge-card { transition-delay: .12s; }
+  .card-art { transition: transform .28s ease-in-out; }
+  .duels-art[aria-expanded=true] .card-art { transition: transform .5s cubic-bezier(.2,.8,.25,1.12); }
+  .duels-art[aria-expanded=true] .charge-card { transition-delay: .07s; }
   .duels-art:hover .attack-card { filter: brightness(1.08); }
   .phone:hover { box-shadow: 0 24px 46px #1115; }
   .feat:is(:hover,:focus-within), .mode:hover { transform: translateY(-6px); box-shadow: 0 14px 24px #1112; }
@@ -255,7 +258,7 @@ main .feat a:not(.btn):hover { background: transparent; }
   .explore:hover::after { transform: translateY(4px); }
   #tour .capture:hover { transform: scale(1.025); }
   #tour button:active, .btn:active, .feat:active { transform: scale(.96); }
-  #tour dialog[open] { animation: expand-shot .32s cubic-bezier(.2,.8,.2,1); }
+  #tour dialog[open] { animation: expand-shot .2s cubic-bezier(.2,.8,.2,1); }
   @keyframes expand-shot { from { opacity: 0; transform: scale(.9); } }
   @supports (animation-timeline: view()) {
     .hero, .duels { view-timeline-name: --panel; }
