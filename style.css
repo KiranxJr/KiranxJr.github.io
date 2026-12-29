@@ -95,9 +95,20 @@ h1 { font: 900 clamp(52px, 8.2vw, 152px)/.9 var(--font-display); text-transform:
 .mode h3 { font: 900 26px/1 var(--font-display); text-transform: uppercase; color: var(--lime); }
 .mode p { color: #c9c9c5; font-size: 14.5px; font-weight: 600; }
 .tag { align-self: flex-start; font: 700 10.5px var(--font-mono); text-transform: uppercase; letter-spacing: .1em; color: var(--ink); background: var(--lime); padding: 3px 9px; border-radius: 999px; }
-.duels-art { position: relative; display: grid; place-items: center; min-height: 420px; }
-.card-art { width: min(100%, 280px); border-radius: 20px; transform: rotate(-4deg); box-shadow: 0 24px 60px rgb(0 0 0 / .5); position: relative; z-index: 1; }
-.ring-art { position: absolute; width: 190px; right: -6px; bottom: -40px; opacity: .9; }
+.duels-art {
+  display: grid; place-items: center; justify-self: center;
+  width: min(100%, 860px); aspect-ratio: 1.48; padding: 0;
+  background: transparent; border: 0; cursor: pointer; isolation: isolate;
+}
+.card-art {
+  grid-area: 1 / 1; width: 34%; aspect-ratio: 2 / 3; object-fit: cover;
+  border-radius: 6% / 4%; box-shadow: 0 14px 30px #0009;
+  user-select: none; pointer-events: none;
+}
+.block-card { --spread: -80%; --angle: -12deg; }
+.charge-card { --spread: 80%; --angle: 12deg; }
+.duels-art[aria-expanded=true] .card-art { transform: translate(var(--spread, 0%), 7%) rotate(var(--angle, 0deg)); }
+.duels-art[aria-expanded=true] .attack-card { transform: translateY(-5%); }
 
 .safety { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(12px, 1.25vw, 28px); }
 .safe { border: 1.5px solid var(--ink); border-radius: 26px; padding: 20px 22px; display: flex; flex-direction: column; gap: 8px; }
@@ -125,7 +136,7 @@ footer { border-top: 1px solid var(--border); }
 @media (max-width: 1000px) {
   .features, .safety { grid-template-columns: repeat(2, 1fr); }
   .duels { grid-template-columns: 1fr; }
-  .duels-art { min-height: 360px; }
+  .duels-art { max-width: 600px; }
 }
 @media (max-width: 760px) {
   :root { --gutter: 16px; --section-gap: 44px; }
@@ -208,7 +219,7 @@ body:has(dialog[open]) { overflow: hidden; }
   .feat, .safe { padding: clamp(24px, 2vw, 44px); }
   .feat h3 { font-size: 22px; }
   .feat p, .safe p, .mode p { font-size: 17px; }
-  .card-art { width: min(55%, 360px); }
+
   .overview { padding: 5vw; }
   #tour .chapters button { min-height: 58px; font-size: 17px; }
 }
@@ -228,11 +239,14 @@ main .feat a:not(.btn):hover { background: transparent; }
   .tabs a, .btn, #tour button, .feat, .mode, .ico, .feat::after, .btn::after {
     transition: transform .32s cubic-bezier(.2,.8,.2,1), background-color .22s, color .22s, box-shadow .32s;
   }
-  .phone, .card-art {
+  .phone, .duels-art {
     transform: perspective(1100px) rotateX(var(--pitch, 0deg)) rotateY(var(--yaw, 0deg)) rotate(var(--lean, 0deg));
     transition: transform .42s ease-out, box-shadow .35s;
   }
-  .card-art { --lean: -4deg; }
+  .card-art { transition: transform .45s ease-in-out; }
+  .duels-art[aria-expanded=true] .card-art { transition: transform .78s cubic-bezier(.2,.8,.25,1.12); }
+  .duels-art[aria-expanded=true] .charge-card { transition-delay: .12s; }
+  .duels-art:hover .attack-card { filter: brightness(1.08); }
   .phone:hover { box-shadow: 0 24px 46px #1115; }
   .feat:is(:hover,:focus-within), .mode:hover { transform: translateY(-6px); box-shadow: 0 14px 24px #1112; }
   .feat:hover .ico { transform: rotate(-10deg) scale(1.12); }
@@ -245,7 +259,7 @@ main .feat a:not(.btn):hover { background: transparent; }
   @keyframes expand-shot { from { opacity: 0; transform: scale(.9); } }
   @supports (animation-timeline: view()) {
     .hero, .duels { view-timeline-name: --panel; }
-    .hero::after, .ring-art {
+    .hero::after {
       animation: layer-shift linear both;
       animation-timeline: --panel;
       animation-range: entry 0% exit 100%;

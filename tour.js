@@ -169,7 +169,7 @@ if ('IntersectionObserver' in window) {
 }
 
 for (const panel of document.querySelectorAll('.hero, .duels')) {
-  const art = panel.querySelector('.phone, .card-art');
+  const art = panel.querySelector('.phone, .duels-art');
   panel.addEventListener('pointermove', event => {
     if (event.pointerType !== 'mouse' || reducedMotion.matches) return;
     const rect = panel.getBoundingClientRect();
@@ -181,3 +181,25 @@ for (const panel of document.querySelectorAll('.hero, .duels')) {
     art.style.removeProperty('--pitch');
   });
 }
+
+
+const deck = document.querySelector('.duels-art');
+function spreadCards(open) {
+  deck.setAttribute('aria-expanded', String(open));
+  deck.setAttribute('aria-label', (open ? 'Stack' : 'Spread') + ' the Attack, Block and Charge cards');
+}
+
+let deckObserver;
+if (!reducedMotion.matches && 'IntersectionObserver' in window) {
+  spreadCards(false);
+  deckObserver = new IntersectionObserver(([entry]) => {
+    if (entry.intersectionRatio < .35) return;
+    spreadCards(true);
+    deckObserver.disconnect();
+  }, {threshold: .35});
+  deckObserver.observe(deck);
+}
+deck.addEventListener('click', () => {
+  deckObserver?.disconnect();
+  spreadCards(deck.getAttribute('aria-expanded') !== 'true');
+});
