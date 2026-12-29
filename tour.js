@@ -37,6 +37,13 @@ const viewer = tour.querySelector('dialog');
 const screens = chapters.flatMap(([name, entries]) =>
   entries.map(([file, label, title, copy]) => ({name, file, label, title, copy})));
 let current = 0;
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const ease = 'cubic-bezier(.2,.8,.2,1)';
+
+function enter(node, frames, duration, delay = 0) {
+  if (reducedMotion.matches || !node.animate) return;
+  node.animate(frames, {duration, delay, easing: ease, fill: 'backwards'});
+}
 
 function choice(parent, label, index) {
   const button = document.createElement('button');
@@ -51,6 +58,7 @@ const chapterButtons = chapters.map(([name]) =>
 const topicButtons = screens.map((s, i) => choice(topics, s.label, i));
 
 function show(index) {
+  const direction = Math.sign(index - current);
   current = (index + screens.length) % screens.length;
   const screen = screens[current];
   chapterButtons.forEach(button => button.setAttribute('aria-pressed', button.textContent === screen.name));
@@ -64,6 +72,16 @@ function show(index) {
   preview.alt = screen.name + ' · ' + screen.label + ' in Gamers Guild';
   preview.src = 'img/screens/' + screen.file + '.webp';
   if (viewer.open) enlarge();
+  if (direction) {
+    const image = viewer.open ? viewer.querySelector('img') : preview;
+    const src = image.src;
+    image.decode().then(() => {
+      if (image.src !== src) return;
+      enter(image, [{opacity: .4, transform: `translateX(${direction * 12}%) scale(.96)`},
+        {opacity: 1, transform: 'none'}], 390);
+    }).catch(() => {});
+    enter(tour.querySelector('[aria-live]'), [{opacity: 0, transform: 'translateY(14px)'}, {opacity: 1, transform: 'none'}], 340);
+  }
 }
 
 function enlarge() {
@@ -88,3 +106,78 @@ tour.addEventListener('keydown', event => {
 });
 show(0);
 tour.hidden = false;
+
+// Keep native anchor scrolling, including the browser's Back action.
+document.querySelectorAll('[data-screen]').forEach(link => {
+  link.addEventListener('click', () => {
+    show(screens.findIndex(screen => screen.file === link.dataset.screen));
+  });
+});
+
+for (const target of [tour.querySelector('.capture'), viewer.querySelector('img')]) {
+  let start;
+  target.addEventListener('touchstart', event => {
+    start = event.touches.length === 1 ? event.touches[0] : null;
+  }, {passive: true});
+  target.addEventListener('touchend', event => {
+    if (!start) return;
+    const dx = event.changedTouches[0].clientX - start.clientX;
+    const dy = event.changedTouches[0].clientY - start.clientY;
+    start = null;
+    if (Math.abs(dx) > Math.max(45, Math.abs(dy) * 1.5)) {
+      if (event.cancelable) event.preventDefault();
+      show(current + (dx < 0 ? 1 : -1));
+    }
+  }, {passive: false});
+}
+
+const headline = document.querySelector('h1');
+if (!reducedMotion.matches) {
+  const title = headline.textContent;
+  headline.setAttribute('aria-label', title);
+  headline.replaceChildren();
+  title.split(' ').forEach((word, i) => {
+    const span = document.createElement('span');
+    span.textContent = word;
+    span.setAttribute('aria-hidden', 'true');
+    headline.append(span, ' ');
+    enter(span, [
+      {transform: 'translateY(.45em) skewY(5deg)', clipPath: 'inset(0 0 100% 0)'},
+      {transform: 'none', clipPath: 'inset(-20%)'}
+    ], 570, i * 52);
+  });
+  enter(document.querySelector('.phone'), [
+    {opacity: 0, transform: 'translateY(80px) rotate(8deg) scale(.9)'},
+    {opacity: 1, transform: 'none'}
+  ], 850, 130);
+}
+
+if ('IntersectionObserver' in window) {
+  const reveal = new IntersectionObserver(entries => {
+    let stagger = 0;
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      reveal.unobserve(entry.target);
+      enter(entry.target, [
+        {opacity: 0, translate: '0 32px'},
+        {opacity: 1, translate: '0 0'}
+      ], 560, Math.min(stagger++, 4) * 65);
+    }
+  }, {threshold: .08});
+  document.querySelectorAll('.section-head, .walkthrough, .feat, .mode, .safe, .cta, .duels-copy h2')
+    .forEach(element => reveal.observe(element));
+}
+
+for (const panel of document.querySelectorAll('.hero, .duels')) {
+  const art = panel.querySelector('.phone, .card-art');
+  panel.addEventListener('pointermove', event => {
+    if (event.pointerType !== 'mouse' || reducedMotion.matches) return;
+    const rect = panel.getBoundingClientRect();
+    art.style.setProperty('--yaw', ((event.clientX - rect.left) / rect.width - .5) * 16 + 'deg');
+    art.style.setProperty('--pitch', (.5 - (event.clientY - rect.top) / rect.height) * 10 + 'deg');
+  });
+  panel.addEventListener('pointerleave', () => {
+    art.style.removeProperty('--yaw');
+    art.style.removeProperty('--pitch');
+  });
+}

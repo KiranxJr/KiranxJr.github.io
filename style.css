@@ -134,7 +134,7 @@ footer { border-top: 1px solid var(--border); }
   .tabs { order: 3; margin-left: 0; width: 100%; }
   .soon-pill { margin-left: auto; }
   .hero { grid-template-columns: 1fr; padding: 32px var(--gutter) 0; }
-  .hero::after { left: auto; right: 18px; top: 22px; width: 80px; height: 60px; }
+  .hero::after { left: auto; right: 12px; top: 104px; width: 54px; height: 60px; }
   .hero-copy { padding-bottom: 6px; }
   .duels { padding: 36px var(--gutter); }
   .modes { grid-template-columns: 1fr; }
@@ -211,4 +211,52 @@ body:has(dialog[open]) { overflow: hidden; }
   .card-art { width: min(55%, 360px); }
   .overview { padding: 5vw; }
   #tour .chapters button { min-height: 58px; font-size: 17px; }
+}
+
+/* Motion keeps the page's normal document flow and anchor navigation. */
+h1 span { display: inline-block; }
+.explore { display: inline-flex; align-items: center; gap: 12px; margin-top: 22px; }
+.explore::after { content: "↓"; }
+.feat { position: relative; }
+.feat a { color: inherit; text-decoration: none; }
+.feat a::after { content: ""; position: absolute; inset: 0; border-radius: 26px; }
+.feat::after { content: "↗"; position: absolute; right: 22px; top: 18px; font-size: 24px; pointer-events: none; }
+main .feat a:not(.btn):hover { background: transparent; }
+.feat:focus-within { outline: 3px solid var(--ink); outline-offset: 3px; }
+.capture, #tour dialog img { touch-action: pan-y pinch-zoom; }
+@media (prefers-reduced-motion: no-preference) {
+  .tabs a, .btn, #tour button, .feat, .mode, .ico, .feat::after, .btn::after {
+    transition: transform .32s cubic-bezier(.2,.8,.2,1), background-color .22s, color .22s, box-shadow .32s;
+  }
+  .phone, .card-art {
+    transform: perspective(1100px) rotateX(var(--pitch, 0deg)) rotateY(var(--yaw, 0deg)) rotate(var(--lean, 0deg));
+    transition: transform .42s ease-out, box-shadow .35s;
+  }
+  .card-art { --lean: -4deg; }
+  .phone:hover { box-shadow: 0 24px 46px #1115; }
+  .feat:is(:hover,:focus-within), .mode:hover { transform: translateY(-6px); box-shadow: 0 14px 24px #1112; }
+  .feat:hover .ico { transform: rotate(-10deg) scale(1.12); }
+  .feat:hover::after { transform: translate(3px,-3px); }
+  .btn:hover::after { transform: translateX(4px); }
+  .explore:hover::after { transform: translateY(4px); }
+  #tour .capture:hover { transform: scale(1.025); }
+  #tour button:active, .btn:active, .feat:active { transform: scale(.96); }
+  #tour dialog[open] { animation: expand-shot .32s cubic-bezier(.2,.8,.2,1); }
+  @keyframes expand-shot { from { opacity: 0; transform: scale(.9); } }
+  @supports (animation-timeline: view()) {
+    .hero, .duels { view-timeline-name: --panel; }
+    .hero::after, .ring-art {
+      animation: layer-shift linear both;
+      animation-timeline: --panel;
+      animation-range: entry 0% exit 100%;
+    }
+    @keyframes layer-shift { from { translate: 0 -40px; } to { translate: 0 50px; } }
+    .top::after {
+      content: ""; position: absolute; inset: auto 0 0; height: 3px;
+      background: var(--lime-deep); transform-origin: left;
+      animation: reading-progress linear both;
+      animation-timeline: scroll(root);
+    }
+    @keyframes reading-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  }
 }
