@@ -1,6 +1,6 @@
-/* Full-width sections with shared responsive gutters. */
+/* Rounded admin-style page with a visible dotted surround. */
 :root {
-  --gutter: clamp(24px, 5vw, 112px);
+  --gutter: clamp(24px, 4vw, 96px);
   --section-gap: clamp(52px, 5vw, 96px);
   --bg: #ffffff;
   --panel-2: #f3f3ef;
@@ -24,7 +24,14 @@ html { scroll-behavior: smooth; scroll-padding-top: 90px; }
 body {
   margin: 0; color: var(--text); -webkit-font-smoothing: antialiased; overflow-x: clip;
   font: 500 16.5px/1.6 var(--font-ui);
+  background: radial-gradient(circle at 1px 1px, rgb(255 255 255 / .07) 1px, transparent 1.4px) 0 0 / 14px 14px, #2c2d31;
+}
+.window {
+  margin: 16px clamp(16px, 3vw, 72px);
   background: var(--bg);
+  border-radius: 38px;
+  overflow: clip;
+  box-shadow: 0 20px 48px rgb(0 0 0 / .25);
 }
 ::selection { background: var(--lime); color: var(--ink); }
 img { max-width: 100%; height: auto; display: block; }
@@ -122,7 +129,8 @@ footer { border-top: 1px solid var(--border); }
 }
 @media (max-width: 760px) {
   :root { --gutter: 16px; --section-gap: 44px; }
-  .bar { padding: 12px 16px; }
+  .window { margin: 8px; border-radius: 24px; }
+  .bar { padding: 12px 10px; }
   .tabs { order: 3; margin-left: 0; width: 100%; }
   .soon-pill { margin-left: auto; }
   .hero { grid-template-columns: 1fr; padding: 32px var(--gutter) 0; }
